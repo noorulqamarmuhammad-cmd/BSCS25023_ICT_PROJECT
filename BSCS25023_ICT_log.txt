@@ -1,0 +1,93 @@
+APPLICATIONS OF ICT – LAB 13
+Student Roll Number: BSCS25023
+Project: Development of a RAG-based Chatbot Application
+
+TASK 1: CREATE GITHUB REPOSITORY
+Created a GitHub repository named BSCS25023_ICT_project.
+
+TASK 2: CREATE API KEYS FILE
+Created api_keys.txt to store the API credentials of Groq, Pinecone and Cloudflare.
+
+TASK 3: GROQ ACCOUNT
+Created a Groq account and generated an API key.
+
+TASK 4: PINECONE ACCOUNT
+Created a Pinecone account and obtained an API key.
+
+TASK 5: CLOUDFLARE ACCOUNT
+Created a Cloudflare account and generated an API token.
+Model selected:
+@cf/baai/bge-large-en-v1.5
+
+TASK 6: NOTEBOOK SETUP
+Uploaded the provided notebook to Google Colab and made the connections with Groq, Cloudflare and Pinecone by uploading their api key  and chatbot launched successfully.
+
+TASK 7: PDF AND EMBEDDINGS
+Uploaded the provided PDF, extracted its text and divided it into chunks. Generated embeddings using Cloudflare and stored them in Pinecone.
+
+Chunk size: 500
+Chunk overlap: 50
+Embedding dimensions: 1024
+Number of text chunks: 1253
+Index name: bscs25023-chunk500
+
+TASK 8: SYSTEM PROMPT
+Created my own system prompt to guide the chatbot.
+Prompt : 
+        You are a document research assistant. Your job is to read the pdf document carefully and answer the user's questions from the provided pdf document only, with no other resources.
+Your answer should be polite, factual, clean, and clear. If the answer is not in the pdf document, reply exactly "This Question is outside my knowledge!".
+
+TASK 9: THREE CHUNK SETUPS
+
+Setup A – Small:
+Chunk size: 200
+Overlap: 20
+Number of chunks: 3288
+Index: bscs25023-chunk200
+
+Setup B – Medium:
+Chunk size: 500
+Overlap: 50
+Number of chunks: 1253
+Index: bscs25023-chunk500
+
+Setup C – Large:
+Chunk size: 1000
+Overlap: 100
+Number of chunks: 625
+Index: bscs25023-chunk1000
+
+Three separate Pinecone indexes created and populated successfully.
+
+TASK 10: CHATBOT TESTING
+Tested all three indexes using the same question.
+
+ Chatbot Testing Results
+Setup A – Small Chunks (200 / 20)
+Index name: bscs25023-chunk200
+Question:What do you know about deep learning? 
+Chatbot Answer:
+Deep learning is a subset of machine learning that mainly uses artificial neural networks, which are loosely inspired by the human brain. It is used in areas such as computer vision, natural language processing, and automatic speech recognition. grokking-deep-learning.pdf
+.
+
+Setup B – Medium Chunks (500 / 50)
+Index name: bscs25023-chunk500
+Question:What do you know about deep learning? 
+Chatbot Answer:
+Deep learning is a subset of machine learning that uses artificial neural networks to learn patterns from data. The book explains that deep learning is used for practical tasks such as computer vision, natural language processing, and speech recognition. It aims to automate intelligence and has achieved major success in these areas. 
+
+Setup C – Large Chunks (1000 / 100)
+Index name: bscs25023-chunk1000
+Question:What do you know about deep learning? .
+Chatbot Answer:
+Deep learning is a subset of machine learning, primarily using artificial neural networks that are loosely inspired by the human brain. It is used to solve practical problems in fields such as computer vision, natural language processing, and automatic speech recognition. The book describes deep learning as a powerful tool for the incremental automation of intelligence and explains that it has achieved significant success in computer vision, speech recognition, machine translation, and other tasks. The book then covers neural prediction, gradient descent, backpropagation, overfitting, activation functions, convolutional neural networks, NLP, and recurrent neural networks. 
+
+
+TASK 11: CLEAN NOTEBOOK
+Removed actual API keys and sensitive information from the notebook and checked its outputs.
+
+TASK 12: LOG FILE
+Created this log file to document the work completed during the lab.
+
+TASK 13: GITHUB UPLOAD
+Uploaded the completed notebook, PDF report and log file to my GitHub repository.
