@@ -1,5 +1,7 @@
 import os
 
+from pathlib import Path
+
 import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI
@@ -137,6 +139,9 @@ def chat(request: ChatRequest):
 # ---------------------------------------------------------------
 # 6. Open the test page at http://127.0.0.1:8000
 # ---------------------------------------------------------------
+BASE_DIR = Path(__file__).resolve().parent
+
+
 @app.get("/")
 def home():
-    return FileResponse("public/index.html")
+    return FileResponse(BASE_DIR / "public" / "index.html")
