@@ -145,8 +145,14 @@ BASE_DIR = Path(__file__).resolve().parent
 PUBLIC_DIR = BASE_DIR / "public"
 
 if PUBLIC_DIR.exists():
+    # On your computer: main.py serves the page
     @app.get("/")
     def home():
         return FileResponse(PUBLIC_DIR / "index.html")
 
     app.mount("/", StaticFiles(directory=PUBLIC_DIR), name="public")
+else:
+    # On Vercel: Vercel serves the public folder itself
+    @app.get("/")
+    def home():
+        return RedirectResponse(url="/index.html")
