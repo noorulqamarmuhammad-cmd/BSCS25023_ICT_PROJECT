@@ -140,12 +140,13 @@ def chat(request: ChatRequest):
 # ---------------------------------------------------------------
 # 6. Open the test page at http://127.0.0.1:8000
 # ---------------------------------------------------------------
+
 BASE_DIR = Path(__file__).resolve().parent
+PUBLIC_DIR = BASE_DIR / "public"
 
+if PUBLIC_DIR.exists():
+    @app.get("/")
+    def home():
+        return FileResponse(PUBLIC_DIR / "index.html")
 
-@app.get("/")
-def home():
-    return FileResponse(BASE_DIR / "public" / "index.html")
-
-
-app.mount("/", StaticFiles(directory=BASE_DIR / "public"), name="public")
+    app.mount("/", StaticFiles(directory=PUBLIC_DIR), name="public")
