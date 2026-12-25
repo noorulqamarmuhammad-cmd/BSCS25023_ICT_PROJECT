@@ -6,6 +6,7 @@ import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from groq import Groq
 from pinecone import Pinecone
 from pydantic import BaseModel
@@ -145,3 +146,6 @@ BASE_DIR = Path(__file__).resolve().parent
 @app.get("/")
 def home():
     return FileResponse(BASE_DIR / "public" / "index.html")
+
+
+app.mount("/", StaticFiles(directory=BASE_DIR / "public"), name="public")
