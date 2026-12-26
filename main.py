@@ -5,22 +5,23 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from groq import Groq
 from pinecone import Pinecone
 from pydantic import BaseModel
 
 # ---------------------------------------------------------------
-# 1. Load the keys from the .env file
+# 1. Load the keys from the .env file (on Vercel they come from
+#    Environment Variables). .strip() removes stray spaces/new lines.
 # ---------------------------------------------------------------
 load_dotenv()
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
-INDEX_NAME = os.getenv("INDEX_NAME")
-CLOUDFLARE_ACCOUNT_ID = os.getenv("CLOUDFLARE_ACCOUNT_ID")
-CLOUDFLARE_API_TOKEN = os.getenv("CLOUDFLARE_API_TOKEN")
+GROQ_API_KEY = (os.getenv("GROQ_API_KEY") or "").strip()
+PINECONE_API_KEY = (os.getenv("PINECONE_API_KEY") or "").strip()
+INDEX_NAME = (os.getenv("INDEX_NAME") or "").strip()
+CLOUDFLARE_ACCOUNT_ID = (os.getenv("CLOUDFLARE_ACCOUNT_ID") or "").strip()
+CLOUDFLARE_API_TOKEN = (os.getenv("CLOUDFLARE_API_TOKEN") or "").strip()
 
 # ---------------------------------------------------------------
 # 2. Create the app and connect to the services (once, at startup)
@@ -82,8 +83,7 @@ class ChatRequest(BaseModel):
 # ---------------------------------------------------------------
 # 5. The single endpoint
 # ---------------------------------------------------------------
-@app.post("/chat")
-def chat(request: ChatRequest):
+def answer_question(request: ChatRequest):
     # Get the history of this chat (or start a new one)
     history = chat_histories.setdefault(request.session_id, [])
 
@@ -137,15 +137,34 @@ def chat(request: ChatRequest):
         history.append({"role": "assistant", "content": answer})
 
     return {"answer": answer}
+
+
+@app.post("/chat")
+def chat(request: ChatRequest):
+    # TEMPORARY: if something fails, show the real reason in the chat
+    # instead of "Server error 500". Remove this try/except when it works.
+    try:
+        return answer_question(request)
+    except Exception as e:
+        print("CHAT ERROR:", repr(e))
+        return {"answer": f"Error: {type(e).__name__}: {e}"}
+
+
 # ---------------------------------------------------------------
 # 6. Open the test page at http://127.0.0.1:8000
 # ---------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent
+PUBLIC_DIR = BASE_DIR / "public"
 
+if PUBLIC_DIR.exists():
+    # On your computer: main.py serves the page
+    @app.get("/")
+    def home():
+        return FileResponse(PUBLIC_DIR / "index.html")
 
-@app.get("/")
-def home():
-    return FileResponse(BASE_DIR / "public" / "index.html")
-
-
-app.mount("/", StaticFiles(directory=BASE_DIR / "public"), name="public")
+    app.mount("/", StaticFiles(directory=PUBLIC_DIR), name="public")
+else:
+    # On Vercel: Vercel serves the public folder itself
+    @app.get("/")
+    def home():
+        return RedirectResponse(url="/index.html")
